@@ -1,0 +1,555 @@
+/* Experience Calendar v1.9.0 — Luscious */
+[data-wm-plugin="experience-calendar"] {
+  /* Colors come from Site Styles, so the plugin follows the site.
+     --xc-fg, --xc-bg      the text and background colors of the section the plugin sits in
+     --xc-card…            the white cards and pop-up: fixed surfaces with palette text
+     Each experience type also carries its own color theme; see "Type colors" below. */
+  --xc-fg: var(--paragraphMediumColor);
+  --xc-bg: var(--siteBackgroundColor);
+  --xc-card: var(--lus-surface-raised, #fff);
+  --xc-card-ink: hsla(var(--black-hsl), 1);
+  --xc-card-alt: hsla(var(--white-hsl), 1);
+  --xc-focus: hsla(var(--lightAccent-hsl), 1);
+  /* The rule under the filter bar: the section theme's link color (gold on the dark themes) */
+  --xc-bar-rule: var(--paragraphLinkColor);
+  --xc-radius: 4px;
+  --xc-row-height: 124px;
+  --xc-display-font: var(--heading-font-font-family);
+  --xc-sans-font: var(--meta-font-font-family, var(--body-font-font-family));
+  --xc-body-font: var(--body-font-font-family);
+  color: inherit;
+  font-family: var(--xc-sans-font);
+}
+[data-wm-plugin="experience-calendar"] *,
+[data-wm-plugin="experience-calendar"] *::before { box-sizing: border-box; }
+[data-wm-plugin="experience-calendar"] button { font: inherit; color: inherit; cursor: pointer; }
+[data-wm-plugin="experience-calendar"] :focus-visible { outline: 2px solid var(--xc-focus); outline-offset: 2px; }
+
+/* Type colors. The plugin puts each type's color theme on its elements (data-section-theme,
+   from `theme` in the `categories` setting), so inside them the theme's own variables apply:
+   accent = the theme's background, ink = its link color, btn-ink = its text color. */
+[data-wm-plugin="experience-calendar"] [class*="xc--"] { --xc-accent: var(--siteBackgroundColor); --xc-ink: var(--paragraphLinkColor); --xc-btn-ink: var(--paragraphMediumColor); --xc-tint: var(--siteBackgroundColor); }
+/* A type whose theme is as dark as the page shows its accent color where the tint is used. */
+[data-wm-plugin="experience-calendar"] .xc--supper,
+[data-wm-plugin="experience-calendar"] .xc--default { --xc-tint: var(--paragraphLinkColor); }
+
+[data-wm-plugin="experience-calendar"] .xc__mark {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  background: currentColor;
+  -webkit-mask: var(--xc-mark) center / contain no-repeat;
+  mask: var(--xc-mark) center / contain no-repeat;
+}
+[data-wm-plugin="experience-calendar"] .xc__sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+[data-wm-plugin="experience-calendar"] .xc__status { margin: 40px 0; font-size: 17px; color: inherit; list-style: none; }
+[data-wm-plugin="experience-calendar"] .xc__dot { margin: 0 0.7em; }
+
+/* ---------- page heading (the `heading` and `intro` settings) ---------- */
+/* The title keeps the site's own Heading 2 style and the line its Paragraph 2 style;
+   only the spacing is set here, so the pair reads as one group above the filters. */
+[data-wm-plugin="experience-calendar"] .xc__head { margin-bottom: 24px; }
+[data-wm-plugin="experience-calendar"] .xc__heading { margin: 0; }
+[data-wm-plugin="experience-calendar"] .xc__intro { margin: 8px 0 0; font-family: var(--xc-body-font); }
+
+/* ---------- filter bar ---------- */
+[data-wm-plugin="experience-calendar"] .xc__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--xc-bar-rule);
+}
+[data-wm-plugin="experience-calendar"] .xc__filters { display: flex; gap: 10px; flex-wrap: wrap; }
+[data-wm-plugin="experience-calendar"] .xc__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  padding: 0 18px;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--xc-fg) 55%, transparent);
+  border-radius: var(--xc-radius);
+  font-family: var(--xc-display-font);
+  font-size: 17px;
+  line-height: 1;
+  white-space: nowrap;
+}
+[data-wm-plugin="experience-calendar"] .xc__chip .xc__mark { color: var(--xc-tint); }
+[data-wm-plugin="experience-calendar"] .xc__chip:hover { border-color: var(--xc-fg); }
+[data-wm-plugin="experience-calendar"] .xc__chip[aria-pressed="true"] { background: var(--xc-fg); border-color: var(--xc-fg); color: var(--xc-bg); }
+[data-wm-plugin="experience-calendar"] .xc__tools { display: flex; align-items: center; gap: 22px; margin-left: auto; }
+[data-wm-plugin="experience-calendar"] .xc__count { margin: 0; font-size: 14px; color: inherit; }
+[data-wm-plugin="experience-calendar"] .xc__views {
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--xc-fg);
+  border-radius: var(--xc-radius);
+}
+[data-wm-plugin="experience-calendar"] .xc__view {
+  height: 34px;
+  padding: 0 18px;
+  background: transparent;
+  border: 0;
+  border-radius: 3px;
+  font-size: 15px;
+  font-weight: 500;
+}
+[data-wm-plugin="experience-calendar"] .xc__view[aria-pressed="true"] { background: var(--xc-fg); color: var(--xc-bg); }
+
+/* ---------- list ---------- */
+[data-wm-plugin="experience-calendar"] .xc__month + .xc__month { margin-top: 64px; }
+[data-wm-plugin="experience-calendar"] .xc__month-title {
+  margin: 0 0 22px;
+  color: inherit;
+  font-family: var(--xc-display-font);
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+[data-wm-plugin="experience-calendar"] .xc__rows { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+[data-wm-plugin="experience-calendar"] .xc__row {
+  display: grid;
+  grid-template-columns: 108px 185px minmax(0, 1fr) auto;
+  align-items: stretch;
+  min-height: var(--xc-row-height);
+  margin: 0;
+  color: var(--xc-card-ink);
+  background: var(--xc-card);
+  border-radius: var(--xc-radius);
+  overflow: hidden;
+  position: relative;
+}
+[data-wm-plugin="experience-calendar"] .xc__date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  color: var(--xc-card-ink);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+[data-wm-plugin="experience-calendar"] .xc__date strong {
+  font-family: var(--xc-display-font);
+  font-size: 34px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+[data-wm-plugin="experience-calendar"] .xc__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  color: var(--xc-ink);
+  background: var(--xc-accent);
+  font-family: var(--xc-display-font);
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+}
+[data-wm-plugin="experience-calendar"] .xc__brand .xc__mark { width: 26px; height: 26px; margin-bottom: 8px; }
+[data-wm-plugin="experience-calendar"] .xc__brand-name { font-size: 12px; letter-spacing: 0.04em; }
+[data-wm-plugin="experience-calendar"] .xc__brand-line { margin-top: 5px; font-size: 24px; letter-spacing: 0.03em; }
+[data-wm-plugin="experience-calendar"] .xc__info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 18px 27px;
+}
+[data-wm-plugin="experience-calendar"] .xc__time {
+  margin: 0;
+  color: var(--xc-card-ink);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+[data-wm-plugin="experience-calendar"] .xc__title { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 400; color: var(--xc-card-ink); font-family: var(--xc-display-font); }
+[data-wm-plugin="experience-calendar"] .xc__open {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  font-family: var(--xc-display-font);
+  cursor: pointer;
+}
+/* The whole row opens the pop-up: the title stays the one real button, and its ::after covers
+   the row (the row is position: relative; nothing between them is positioned). The booking
+   button and the SOLD OUT label sit above that layer, so they keep their own click. */
+[data-wm-plugin="experience-calendar"] .xc__open::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+[data-wm-plugin="experience-calendar"] .xc__action > * { position: relative; z-index: 2; }
+/* Keyboard focus outlines the whole row, not just the title */
+[data-wm-plugin="experience-calendar"] .xc__open:focus-visible { outline: none; }
+[data-wm-plugin="experience-calendar"] .xc__open:focus-visible::after { outline: 2px solid var(--xc-focus); outline-offset: -2px; border-radius: var(--xc-radius); }
+/* Hover (mouse only, so taps don't leave it stuck): the title underlines and the row gets a
+   faint ring in the card's own ink color (an outline, so the brand panel can't cover it) */
+@media (hover: hover) and (pointer: fine) {
+  [data-wm-plugin="experience-calendar"] .xc__open:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  [data-wm-plugin="experience-calendar"] .xc__row:has(.xc__open:hover) { outline: 1px solid color-mix(in srgb, var(--xc-card-ink) 30%, transparent); outline-offset: -1px; }
+}
+[data-wm-plugin="experience-calendar"] .xc__details {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--xc-card-ink);
+  font-size: 14px;
+  line-height: 1.3;
+}
+[data-wm-plugin="experience-calendar"] .xc__icon { flex: 0 0 auto; }
+[data-wm-plugin="experience-calendar"] .xc__action { display: flex; align-items: center; padding: 0 27px 0 12px; }
+[data-wm-plugin="experience-calendar"] .xc__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 24px;
+  color: var(--xc-btn-ink) !important;
+  background: var(--xc-accent);
+  border-radius: var(--xc-radius);
+  font-family: var(--xc-sans-font);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+/* Hover: the button turns into an outline in its own color, so the change is easy to see */
+[data-wm-plugin="experience-calendar"] a.xc__btn { transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease; }
+[data-wm-plugin="experience-calendar"] a.xc__btn:hover,
+[data-wm-plugin="experience-calendar"] a.xc__btn:focus-visible {
+  color: var(--xc-accent) !important;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--xc-accent);
+}
+[data-wm-plugin="experience-calendar"] .xc__btn--soldout {
+  color: var(--xc-card-ink) !important;
+  background: transparent;
+  border: 1px solid currentColor;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 13px;
+}
+
+/* ---------- calendar ---------- */
+[data-wm-plugin="experience-calendar"] .xc__calhead { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+[data-wm-plugin="experience-calendar"] .xc__calhead .xc__month-title { margin: 0; }
+[data-wm-plugin="experience-calendar"] .xc__calnav { display: flex; gap: 10px; }
+[data-wm-plugin="experience-calendar"] .xc__nav {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 12px;
+  background: transparent;
+  border: 1px solid var(--xc-fg);
+  border-radius: var(--xc-radius);
+  font-size: 15px;
+  font-weight: 500;
+}
+[data-wm-plugin="experience-calendar"] .xc__nav--today { padding: 0 20px; }
+[data-wm-plugin="experience-calendar"] .xc__nav:disabled { opacity: 0.35; cursor: default; }
+[data-wm-plugin="experience-calendar"] .xc__nav:not(:disabled):hover { background: color-mix(in srgb, var(--xc-fg) 12%, transparent); }
+[data-wm-plugin="experience-calendar"] .xc__grid {
+  color: var(--xc-card-ink);
+  background: var(--xc-card-ink);
+  border: 1px solid var(--xc-card-ink);
+  border-radius: var(--xc-radius);
+  overflow: hidden;
+}
+[data-wm-plugin="experience-calendar"] .xc__weekdays,
+[data-wm-plugin="experience-calendar"] .xc__cells { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; }
+[data-wm-plugin="experience-calendar"] .xc__weekdays { margin-bottom: 1px; }
+[data-wm-plugin="experience-calendar"] .xc__weekdays span {
+  padding: 12px 4px;
+  background: var(--xc-card-alt);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+}
+[data-wm-plugin="experience-calendar"] .xc__weekdays abbr { display: none; text-decoration: none !important; border: 0 !important; }
+[data-wm-plugin="experience-calendar"] .xc__weekdays b { font-weight: inherit; }
+[data-wm-plugin="experience-calendar"] .xc__cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 160px;
+  padding: 10px 8px 8px;
+  background: var(--xc-card);
+}
+[data-wm-plugin="experience-calendar"] .xc__cell.is-out { background: var(--xc-card-alt); }
+[data-wm-plugin="experience-calendar"] .xc__daynum {
+  align-self: flex-start;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  border-radius: var(--xc-radius);
+  font-size: 15px;
+  line-height: 1;
+  cursor: default !important;
+}
+[data-wm-plugin="experience-calendar"] .xc__cell.is-today .xc__daynum { color: var(--xc-card-alt); background: var(--xc-card-ink); }
+[data-wm-plugin="experience-calendar"] .xc__chipevent {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 6px;
+  align-items: center;
+  width: 100%;
+  padding: 7px 7px 8px;
+  color: var(--xc-btn-ink) !important;
+  background: var(--xc-accent);
+  border: 0;
+  border-radius: 3px;
+  text-align: left;
+}
+[data-wm-plugin="experience-calendar"] .xc__chipevent:hover { filter: brightness(1.15); }
+[data-wm-plugin="experience-calendar"] .xc__chipevent .xc__mark { width: 20px; height: 20px; color: var(--xc-ink); }
+[data-wm-plugin="experience-calendar"] .xc__chiptime { font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; }
+[data-wm-plugin="experience-calendar"] .xc__chiptitle { grid-column: 1 / -1; font-size: 13px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-wm-plugin="experience-calendar"] .xc__dots { display: none; }
+[data-wm-plugin="experience-calendar"] .xc__dayrows { display: none; }
+
+/* ---------- pop-up ---------- */
+/* One design with the event's own page (experience-page.css): the card, band, body, facts,
+   actions, photos and sold-out state below mirror that file value for value. Change them
+   together. Only the dialog itself and the close X are the pop-up's own. */
+[data-wm-plugin="experience-calendar"] .xc__dialog {
+  --xc-band-height: 200px;
+  --xc-rule: color-mix(in srgb, var(--xc-card-ink) 12%, transparent);
+  position: fixed;
+  inset: 0;
+  width: min(880px, calc(100vw - 32px));
+  height: fit-content;
+  max-height: calc(100dvh - 32px);
+  margin: auto !important;
+  padding: 0;
+  color: var(--xc-card-ink);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+[data-wm-plugin="experience-calendar"] .xc__dialog::backdrop { background: hsla(var(--black-hsl, 90, 4%, 9%), 0.72); }
+[data-wm-plugin="experience-calendar"] .xc__pop { position: relative; background: var(--xc-card); }
+/* The card's white starts under the band, so the rounded corners don't show a white edge
+   around a dark band */
+[data-wm-plugin="experience-calendar"] .xc__pop:has(> .xc__band) { background: linear-gradient(transparent var(--xc-band-height), var(--xc-card) var(--xc-band-height)); }
+/* The close X sits on the band on its own, in the band's text color. */
+[data-wm-plugin="experience-calendar"] .xc__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  color: var(--xc-ink);
+  background: none;
+  border: 0;
+  border-radius: var(--xc-radius);
+  cursor: pointer;
+}
+[data-wm-plugin="experience-calendar"] .xc__close svg { width: 18px; height: 18px; }
+[data-wm-plugin="experience-calendar"] .xc__close:hover { opacity: 0.7; }
+[data-wm-plugin="experience-calendar"] .xc__pop:not(:has(> .xc__band)) .xc__close { color: var(--xc-card-ink); }
+
+/* Band: the type's color with its logo */
+[data-wm-plugin="experience-calendar"] .xc__band {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--xc-band-height);
+  background: var(--xc-accent);
+}
+[data-wm-plugin="experience-calendar"] .xc__band-logo { display: block; width: auto; height: 150px; }
+
+/* Body: 20px between items; the margins below are what each item adds to that */
+[data-wm-plugin="experience-calendar"] .xc__popbody { display: flex; flex-direction: column; gap: 20px; padding: 32px 56px 56px; }
+/* Small capitals: the date, the fact labels, the badge and Copy link */
+[data-wm-plugin="experience-calendar"] .xc__popdate,
+[data-wm-plugin="experience-calendar"] .xc__badge,
+[data-wm-plugin="experience-calendar"] .xc__facts dt,
+[data-wm-plugin="experience-calendar"] .xc__sharebtn {
+  font-family: var(--xc-sans-font);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+[data-wm-plugin="experience-calendar"] .xc__popdate { margin: 0; color: var(--xc-card-ink); }
+[data-wm-plugin="experience-calendar"] .xc__poptitle {
+  margin: 0;
+  color: var(--xc-card-ink);
+  font-family: var(--xc-display-font);
+  font-size: 48px;
+  font-weight: 400;
+  line-height: 54px;
+  letter-spacing: -0.01em;
+}
+/* The description's Text blocks, as written in the event */
+[data-wm-plugin="experience-calendar"] .xc__poptext :is(p, li, h2, h3, h4) {
+  color: var(--xc-card-ink);
+  font-family: var(--xc-body-font);
+  font-size: 17px;
+  line-height: 27px;
+}
+[data-wm-plugin="experience-calendar"] .xc__poptext > * { margin: 0; }
+[data-wm-plugin="experience-calendar"] .xc__poptext > * + * { margin-top: 14px; }
+[data-wm-plugin="experience-calendar"] .xc__poptext a { color: inherit; text-decoration: underline; }
+
+/* Facts: Time, Seats, Price under a hairline */
+[data-wm-plugin="experience-calendar"] .xc__facts {
+  display: flex;
+  gap: 48px;
+  margin: 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--xc-rule);
+}
+[data-wm-plugin="experience-calendar"] .xc__facts div { margin: 0; }
+[data-wm-plugin="experience-calendar"] .xc__facts dt { color: var(--xc-card-ink); }
+[data-wm-plugin="experience-calendar"] .xc__facts dd {
+  margin: 4px 0 0;
+  color: var(--xc-card-ink);
+  font-family: var(--xc-body-font);
+  font-size: 17px;
+  line-height: 27px;
+}
+
+/* Actions: the booking button, fine print, Copy link */
+[data-wm-plugin="experience-calendar"] .xc__pop .xc__btn {
+  align-self: flex-start;
+  min-height: 0;
+  margin-top: 12px;
+  padding: 14px 28px;
+  border-radius: 5px;
+  line-height: 20px;
+  letter-spacing: 0.04em;
+}
+[data-wm-plugin="experience-calendar"] .xc__note {
+  margin: -10px 0 0;
+  color: var(--xc-card-ink);
+  font-family: var(--xc-body-font);
+  font-size: 14px;
+  line-height: 22px;
+  opacity: 0.6;
+}
+/* On the page Copy link sits in a line of the site's body text (29px tall, 27px on phones);
+   the padding stands in for that line */
+[data-wm-plugin="experience-calendar"] .xc__share { display: flex; margin: 14px 0 0; padding: 6px 0 5px; }
+[data-wm-plugin="experience-calendar"] .xc__sharebtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  color: var(--xc-card-ink);
+  background: none;
+  border: 0;
+}
+[data-wm-plugin="experience-calendar"] .xc__sharebtn span { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+[data-wm-plugin="experience-calendar"] .xc__sharebtn:hover span,
+[data-wm-plugin="experience-calendar"] .xc__sharebtn.is-done span { text-decoration: none; }
+
+/* Photos: the event's first two Image blocks, last in the card; one photo fills the row.
+   object-position comes from each block's focal point. */
+[data-wm-plugin="experience-calendar"] .xc__photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+[data-wm-plugin="experience-calendar"] .xc__photos img { display: block; width: 100%; height: 300px; object-fit: cover; border-radius: 5px; }
+
+/* Sold out: a badge above the date, and "See upcoming experiences" in the card's own ink
+   instead of the booking button, fine print and Copy link */
+[data-wm-plugin="experience-calendar"] .xc__badge {
+  align-self: flex-start;
+  margin: 0;
+  padding: 6px 10px;
+  color: var(--xc-card);
+  background: var(--xc-card-ink);
+  border-radius: 3px;
+}
+[data-wm-plugin="experience-calendar"] .xc__upcoming { --xc-accent: var(--xc-card-ink); --xc-btn-ink: var(--xc-card); }
+
+/* ---------- phones ---------- */
+@media (max-width: 767px) {
+  [data-wm-plugin="experience-calendar"] .xc__bar { margin-bottom: 20px; padding-bottom: 20px; }
+  /* The filter chips wrap onto rows instead of running off the screen (Jay, 2026-12-03) */
+  [data-wm-plugin="experience-calendar"] .xc__filters { width: 100%; gap: 8px; }
+  [data-wm-plugin="experience-calendar"] .xc__chip { gap: 8px; padding: 0 12px; }
+  [data-wm-plugin="experience-calendar"] .xc__tools { width: 100%; justify-content: space-between; margin-left: 0; }
+  [data-wm-plugin="experience-calendar"] .xc__month + .xc__month { margin-top: 44px; }
+  [data-wm-plugin="experience-calendar"] .xc__month-title { font-size: 28px; margin-bottom: 16px; }
+
+  [data-wm-plugin="experience-calendar"] .xc__row {
+    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-areas: "brand brand" "date info" "action action";
+    min-height: 0;
+  }
+  [data-wm-plugin="experience-calendar"] .xc__brand { grid-area: brand; padding: 16px 12px 14px; }
+  [data-wm-plugin="experience-calendar"] .xc__row .xc__brand .xc__mark { width: 20px; height: 20px; margin-bottom: 6px; }
+  [data-wm-plugin="experience-calendar"] .xc__row .xc__brand-name { font-size: 9px; }
+  [data-wm-plugin="experience-calendar"] .xc__row .xc__brand-line { font-size: 19px; margin-top: 4px; }
+  [data-wm-plugin="experience-calendar"] .xc__date { grid-area: date; justify-content: flex-start; padding: 16px 0 0 12px; font-size: 12px; }
+  [data-wm-plugin="experience-calendar"] .xc__date strong { font-size: 26px; }
+  [data-wm-plugin="experience-calendar"] .xc__info { grid-area: info; gap: 7px; padding: 16px 12px 0 10px; }
+  [data-wm-plugin="experience-calendar"] .xc__title { font-size: 21px; }
+  [data-wm-plugin="experience-calendar"] .xc__details { font-size: 13px; gap: 7px; }
+  [data-wm-plugin="experience-calendar"] .xc__action { grid-area: action; padding: 14px 12px 12px; }
+  [data-wm-plugin="experience-calendar"] .xc__action .xc__btn { width: 100%; }
+
+  /* Calendar: a compact month with a dot per event; the picked day's events list below. */
+  [data-wm-plugin="experience-calendar"] .xc__nav--today { display: none; }
+  [data-wm-plugin="experience-calendar"] .xc__grid { padding: 8px 6px 10px; background: var(--xc-card); border: 0; }
+  [data-wm-plugin="experience-calendar"] .xc__weekdays,
+  [data-wm-plugin="experience-calendar"] .xc__cells { gap: 0; }
+  [data-wm-plugin="experience-calendar"] .xc__weekdays span { background: none; padding: 8px 0; font-size: 12px; }
+  [data-wm-plugin="experience-calendar"] .xc__weekdays abbr { display: inline; }
+  [data-wm-plugin="experience-calendar"] .xc__weekdays b { display: none; }
+  [data-wm-plugin="experience-calendar"] .xc__cell { align-items: center; gap: 3px; min-height: 47px; padding: 4px 0 0; }
+  [data-wm-plugin="experience-calendar"] .xc__cell.is-out { background: none; color: color-mix(in srgb, var(--xc-card-ink) 40%, transparent); }
+  [data-wm-plugin="experience-calendar"] .xc__daynum { align-self: center; width: 28px; height: 28px; font-size: 15px; }
+  [data-wm-plugin="experience-calendar"] button.xc__daynum { cursor: pointer !important; }
+  [data-wm-plugin="experience-calendar"] .xc__cell.is-today .xc__daynum { color: inherit; background: none; box-shadow: inset 0 0 0 1px var(--xc-card-ink); }
+  [data-wm-plugin="experience-calendar"] .xc__cell.is-selected .xc__daynum { color: var(--xc-card-alt); background: var(--xc-card-ink); }
+  [data-wm-plugin="experience-calendar"] .xc__chipevent { display: none; }
+  [data-wm-plugin="experience-calendar"] .xc__dots { display: flex; gap: 3px; height: 5px; }
+  [data-wm-plugin="experience-calendar"] .xc__dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--xc-tint); }
+  [data-wm-plugin="experience-calendar"] .xc__dots i.xc--supper { background: var(--xc-card-ink); }
+  [data-wm-plugin="experience-calendar"] .xc__dayrows { display: grid; margin-top: 16px; }
+
+  /* Pop-up: the event page's phone layout */
+  [data-wm-plugin="experience-calendar"] .xc__dialog { --xc-band-height: 124px; width: 88vw; }
+  [data-wm-plugin="experience-calendar"] .xc__band-logo { height: 93px; }
+  [data-wm-plugin="experience-calendar"] .xc__popbody { padding: 24px 20px 32px; }
+  [data-wm-plugin="experience-calendar"] .xc__poptitle { font-size: 32px; line-height: 38px; }
+  [data-wm-plugin="experience-calendar"] .xc__facts { flex-wrap: wrap; gap: 16px 32px; }
+  [data-wm-plugin="experience-calendar"] .xc__share { padding: 4px 0 5px; }
+  [data-wm-plugin="experience-calendar"] .xc__photos { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  [data-wm-plugin="experience-calendar"] .xc__photos img { height: 220px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-wm-plugin="experience-calendar"] .xc__dialog[open] { animation: xc-pop 0.2s ease-out; }
+  @keyframes xc-pop { from { opacity: 0; transform: translateY(8px); } }
+}

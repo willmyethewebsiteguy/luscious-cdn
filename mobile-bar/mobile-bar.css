@@ -1,0 +1,151 @@
+/* Mobile Bar v1.1.0 — Luscious
+ * The phone bar fixed to the bottom of the screen (Figma "Bottom bar (fixed)"). Colors and font
+ * come from Site Styles: black is the cast-iron background, white the cream lines, light accent
+ * the gold button, the button font is Rethink Sans.
+ */
+
+.wm-mbar { display: none; }
+
+/* Squarespace switches to its phone header below 800px; the bar shows at the same widths. */
+@media (max-width: 799px) {
+  /* The bar's size, in one place. Row is the bar itself; height adds the iPhone home-indicator
+     area under it. Everything that has to stay clear of the bar uses height. */
+  .wm-mbar-on {
+    --wm-mbar-row: 56px;
+    --wm-mbar-height: calc(var(--wm-mbar-row) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .wm-mbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    /* Above the header (z-index 10) and the menu inside it, so the bar stays put while the menu
+       is open. Pop-ups (the Experiences pop-up is a <dialog>; Squarespace's lightbox and
+       promotional pop-up use far larger numbers) still cover it. */
+    z-index: 20;
+    display: flex;
+    align-items: stretch;
+    /* The iPhone home-indicator area under the row (34px in Figma) */
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: hsla(var(--black-hsl), 1);
+  }
+
+  /* Left: the menu button (Squarespace's own, moved in), 86 × 56, three cream lines that become an
+     X while the menu is open. Its own icon is hidden; ours is Figma's. */
+  .wm-mbar .wm-mbar__menu {
+    flex: 0 0 86px;
+    height: var(--wm-mbar-row);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    color: hsla(var(--white-hsl), 1);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .wm-mbar .wm-mbar__menu .burger-box {
+    display: none;
+  }
+
+  .wm-mbar__icon {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 22px;
+  }
+
+  .wm-mbar__icon i {
+    display: block;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 0.3s ease, opacity 0.2s ease;
+  }
+
+  /* The X: outer lines meet in the middle (5px gap + 1.5px line) and turn; the middle one fades */
+  .header--menu-open .wm-mbar__icon i:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+  .header--menu-open .wm-mbar__icon i:nth-child(2) { opacity: 0; }
+  .header--menu-open .wm-mbar__icon i:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+  /* Right: the Reserve button, 212 × 40, gold outline, 8px from the top and bottom of the row */
+  .wm-mbar__reserve {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 212px;
+    height: 40px;
+    margin: 8px 12px 8px auto;
+    color: hsla(var(--lightAccent-hsl), 1) !important;
+    border: 1px solid hsla(var(--lightAccent-hsl), 1);
+    border-radius: 5px;
+    font-family: var(--primary-button-font-font-family);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    letter-spacing: 0.04em;
+    text-decoration: none !important;
+    white-space: nowrap;
+  }
+
+  .wm-mbar :focus-visible {
+    outline: 2px solid hsla(var(--lightAccent-hsl), 1);
+    outline-offset: 2px;
+  }
+
+  /* Room under the page so the bar never covers the end of the footer */
+  .wm-mbar-on body {
+    padding-bottom: var(--wm-mbar-height);
+  }
+
+  /* The phone header keeps only the logo. The hamburger's holder keeps its space, unseen, so the
+     logo stays centered. This doesn't wait for the script (no .wm-mbar-on), so the hamburger never
+     flashes in the header while the page loads. */
+  body:not(.sqs-edit-mode-active) .header-display-mobile .header-burger {
+    visibility: hidden;
+  }
+
+  /* The menu lives inside #header. After scrolling, the Scroll Back header hides itself with a
+     transform, which would shrink the menu to the header's own box, above the screen. */
+  body.header--menu-open #header {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  /* The open menu ends above the bar, and loses its own Reserve button (the bar has one) */
+  .wm-mbar-on .header-menu .header-menu-nav {
+    padding-bottom: var(--wm-mbar-height);
+    box-sizing: border-box;
+  }
+
+  .wm-mbar-on .header-menu .header-menu-cta {
+    display: none !important;
+  }
+
+  /* Squarespace's store pins two things to the bottom of the screen, right where the bar is.
+     Both move up by the bar's height. */
+
+  /* The floating cart button (bottom right, once something is in the cart). It keeps Squarespace's
+     20px gap, now above the bar. */
+  .wm-mbar-on .floating-cart {
+    bottom: calc(var(--wm-mbar-height) + 20px);
+  }
+
+  /* The cart page (/cart): Subtotal and Checkout stick to the top of the bar instead of the bottom
+     of the screen. */
+  .wm-mbar-on #sqs-cart-root [data-testid="cart-summary-wrapper"] {
+    bottom: var(--wm-mbar-height);
+  }
+
+  /* On the cart page the floating cart button would land on the Checkout button, and it only
+     links to the page it is on. */
+  .wm-mbar-on body.cart .floating-cart {
+    display: none;
+  }
+}
+
+/* Never in the Squarespace editor */
+.sqs-edit-mode-active .wm-mbar { display: none !important; }

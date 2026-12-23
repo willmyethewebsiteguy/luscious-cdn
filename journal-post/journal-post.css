@@ -1,0 +1,397 @@
+/* Journal Post v1.3.0 — Luscious
+ * Every Journal post (/journal/<slug>) in Jay's article design. The body is normal Squarespace
+ * blocks; this file styles them. journal-post.js adds the header, the image sizes and the moth.
+ * Colors come from the post's section color theme (Darkest 1, set in the Journal's own settings).
+ *
+ * In the editor (body.sqs-edit-mode-active) nothing here applies: every rule is scoped to
+ * .view-item:not(.sqs-edit-mode-active), so a post being edited is plain Squarespace blocks in
+ * their real rows and columns (1.3.0). The design comes back when the editor closes.
+ *
+ * Sizes are custom properties on the post wrapper; override any of them in Custom CSS:
+ *   --wm-jp-max-width         caps the header row (by default it spans the site header's width,
+ *                             logo margin to menu button)
+ *   --wm-jp-hero-image        the header photo's width (a share of the row, capped)
+ *   --wm-jp-text-width        the text column
+ *   --wm-jp-wide-width        how wide Image blocks break out on desktop
+ *   --wm-jp-quote-width       the pull quote
+ *   --wm-jp-image-max-height  tall photos stop at this height on desktop
+ */
+
+/* ---------- page ---------- */
+.view-item:not(.sqs-edit-mode-active) .blog-item-wrapper {
+  --wm-jp-max-width: 100%;
+  --wm-jp-hero-image: min(42%, 760px);
+  --wm-jp-text-width: 640px;
+  --wm-jp-wide-width: 1040px;
+  --wm-jp-quote-width: 880px;
+  --wm-jp-image-max-height: 765px;
+  --wm-jp-gap: 24px;
+  --wm-jp-ink: var(--paragraphMediumColor);
+  --wm-jp-accent: var(--paragraphLinkColor);
+  --wm-jp-heading-font: var(--heading-font-font-family);
+  --wm-jp-body-font: var(--meta-font-font-family, var(--body-font-font-family));
+  /* the room a breakout has: the window less Squarespace's page margins */
+  --wm-jp-room: calc(100vw - 2 * var(--sqs-site-gutter, 4vw));
+  /* Squarespace pads the article with the page margin; the wrapper keeps it instead, so the
+     header row lines up with the site header's edges (1.0.2) */
+  max-width: min(var(--wm-jp-max-width), 100% - 2 * var(--sqs-site-gutter, 4vw)) !important;
+  margin-inline: auto !important;
+  color: var(--wm-jp-ink);
+}
+/* Squarespace also pads the article top and bottom with the page margin (4vw); the header's
+   56px and the article's own padding replace it (1.0.1) */
+.view-item:not(.sqs-edit-mode-active) .blog-item-wrapper > article.entry {
+  padding: 0 !important;
+}
+
+/* Squarespace's own title row stays invisible while the script builds the header (it does so
+   before the first paint); if the script never arrives the title shows after a few seconds */
+@keyframes wm-jp-reveal {
+  to {
+    opacity: 1;
+  }
+}
+.view-item:not(.sqs-edit-mode-active) .blog-item-wrapper .blog-item-top-wrapper {
+  opacity: 0;
+  animation: wm-jp-reveal 0.3s 3s forwards;
+}
+
+/* The design has no title row from Squarespace (the script's header replaces it), no comments
+   and no previous / next links after the article */
+.view-item:not(.sqs-edit-mode-active) .wm-jp--header .blog-item-top-wrapper,
+.view-item:not(.sqs-edit-mode-active) .blog-item-wrapper .blog-item-comments,
+.view-item:not(.sqs-edit-mode-active) .blog-item-wrapper ~ .item-pagination,
+.view-item:not(.sqs-edit-mode-active) .item-pagination {
+  display: none !important;
+}
+
+/* ---------- header (added by journal-post.js) ---------- */
+.wm-jp-header {
+  display: flex;
+  align-items: center;
+  gap: 80px;
+  padding-top: 56px;
+}
+.wm-jp-header__text {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.wm-jp-header__eyebrow {
+  margin: 0;
+  color: var(--wm-jp-accent) !important;
+  font-family: var(--wm-jp-body-font);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none !important;
+}
+.wm-jp-header__title {
+  margin: 0;
+  color: var(--wm-jp-ink);
+  font-family: var(--wm-jp-heading-font);
+  font-size: 48px;
+  font-weight: 400;
+  line-height: 54px;
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;
+}
+.wm-jp-header__image {
+  flex: 0 0 var(--wm-jp-hero-image);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--wm-jp-ink) 12%, transparent);
+}
+.wm-jp-header__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- article ---------- */
+.view-item:not(.sqs-edit-mode-active) .blog-item-wrapper .blog-item-content-wrapper {
+  max-width: var(--wm-jp-text-width);
+  margin-inline: auto;
+  padding: 96px 0 128px;
+}
+.view-item:not(.sqs-edit-mode-active) .wm-jp:not(.wm-jp--header) .blog-item-content-wrapper {
+  padding-top: 56px;
+}
+
+/* Squarespace's classic grid adds its own gutters; the design's rhythm replaces them */
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-layout .sqs-row {
+  margin-inline: 0;
+}
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-layout .col {
+  padding-inline: 0;
+}
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block {
+  box-sizing: border-box;
+  padding: 0;
+}
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-row + .sqs-row,
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block + .sqs-block {
+  margin-top: var(--wm-jp-gap);
+}
+
+/* Text: lead (Paragraph 1), body (Paragraph 2), small (Paragraph 3), subheads, sign-off */
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-html p,
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-html h1,
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-html h2,
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-html h3,
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-html h4,
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-html ul,
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-html ol {
+  margin: 0;
+}
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-html .sqs-html-content > * + * {
+  margin-top: var(--wm-jp-gap);
+}
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-html p,
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-html li {
+  color: var(--wm-jp-ink);
+  font-family: var(--wm-jp-body-font);
+  font-size: 17px;
+  line-height: 27px;
+}
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-html p.sqsrte-large {
+  font-family: var(--wm-jp-heading-font);
+  font-size: 20px;
+  line-height: 32px;
+}
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-html p.sqsrte-small {
+  font-size: 14px;
+  line-height: 22px;
+}
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-html h2,
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-html h3 {
+  padding-top: 32px;
+  color: var(--wm-jp-ink);
+  font-family: var(--wm-jp-heading-font);
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 32px;
+  letter-spacing: 0;
+}
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-html .sqs-html-content > h2:first-child,
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-html .sqs-html-content > h3:first-child {
+  padding-top: 0;
+}
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-html h4 {
+  padding-top: 4px;
+  color: var(--wm-jp-accent);
+  font-family: var(--wm-jp-heading-font);
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 42px;
+  letter-spacing: 0;
+}
+
+/* ---------- Image blocks: wider than the text, centered on it ---------- */
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-image,
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-row.wm-jp-gallery {
+  --wm-jp-breakout: min(var(--wm-jp-wide-width), var(--wm-jp-room));
+  width: var(--wm-jp-breakout) !important;
+  max-width: none;
+  margin-inline: calc((100% - var(--wm-jp-breakout)) / 2);
+  padding: var(--wm-jp-gap) 0;
+}
+/* Tall photos stop at the max height; the caption keeps the photo's width */
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-image .sqs-block-image-figure {
+  width: min(100%, var(--wm-jp-image-max-height) * var(--wm-jp-ratio, 100)) !important;
+  max-width: none !important;
+  margin-inline: auto !important;
+}
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-image .sqs-image-shape-container-element {
+  border-radius: 5px;
+}
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-image .image-caption-wrapper {
+  margin-top: 12px;
+  padding: 0;
+}
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-image .image-caption-wrapper:not(:has(p, h1, h2, h3, h4)) {
+  display: none;
+}
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-image .image-caption p {
+  margin: 0;
+  color: var(--wm-jp-ink);
+  font-family: var(--wm-jp-body-font);
+  font-size: 14px;
+  line-height: 22px;
+  text-align: left;
+}
+
+/* Two or more Image blocks side by side in one row */
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-row.wm-jp-gallery {
+  display: flex;
+  gap: 16px;
+}
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-row.wm-jp-gallery::before,
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-row.wm-jp-gallery::after {
+  display: none;
+}
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-row.wm-jp-gallery > .col {
+  flex: 1 1 0;
+  float: none;
+  width: auto;
+  min-width: 0;
+}
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-row.wm-jp-gallery .sqs-block-image {
+  width: 100% !important;
+  margin-inline: 0;
+  padding-block: 0;
+}
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-row.wm-jp-gallery .sqs-block-image-figure {
+  width: 100% !important;
+}
+/* all photos in the row take the first one's shape (cropped to fill) */
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-row.wm-jp-gallery .sqs-image-shape-container-element {
+  padding-bottom: calc(100% / var(--wm-jp-gallery-ratio, 0.75)) !important;
+}
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-row.wm-jp-gallery .sqs-image-shape-container-element img {
+  object-fit: cover !important;
+}
+
+/* ---------- Quote block: the pull quote ---------- */
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-quote {
+  --wm-jp-breakout: min(var(--wm-jp-quote-width), var(--wm-jp-room));
+  width: var(--wm-jp-breakout) !important;
+  max-width: none;
+  margin-inline: calc((100% - var(--wm-jp-breakout)) / 2);
+  padding-block: 64px !important;
+}
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-quote .sqs-block-content {
+  padding: 0 !important;
+}
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-quote figure {
+  margin: 0;
+  text-align: center;
+}
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-quote blockquote {
+  margin: 0;
+  padding: 0;
+  color: var(--wm-jp-accent);
+  font-family: var(--wm-jp-heading-font);
+  font-size: 48px;
+  font-style: normal;
+  line-height: 54px;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+/* Squarespace wraps the quote in curly quote marks; the design has none */
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-quote blockquote > span {
+  display: none;
+}
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-quote figcaption {
+  margin-top: 24px;
+  color: var(--wm-jp-ink);
+  font-family: var(--wm-jp-body-font);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-quote figcaption:empty {
+  display: none;
+}
+
+/* ---------- the moth after the last block (added by journal-post.js) ---------- */
+.wm-jp-end {
+  width: 96px;
+  height: 52px;
+  margin-top: 16px;
+  background-color: var(--wm-jp-accent);
+  -webkit-mask: var(--wm-jp-end-mark) center / contain no-repeat;
+  mask: var(--wm-jp-end-mark) center / contain no-repeat;
+}
+
+/* ---------- phones (Squarespace's breakpoint) ---------- */
+@media (max-width: 767px) {
+  .view-item:not(.sqs-edit-mode-active) .blog-item-wrapper {
+    --wm-jp-gap: 20px;
+    --wm-jp-room: 100vw;
+    --wm-jp-phone-margin: 20px;
+    max-width: calc(100% - 2 * var(--wm-jp-phone-margin)) !important;
+  }
+  .wm-jp-header {
+    display: block;
+    padding-top: 32px;
+  }
+  .wm-jp-header__text {
+    gap: 14px;
+    padding-bottom: 28px;
+  }
+  .wm-jp-header__title {
+    font-size: 40px;
+    line-height: 44px;
+  }
+  .view-item:not(.sqs-edit-mode-active) .blog-item-wrapper .blog-item-content-wrapper {
+    padding: 32px 0 48px;
+  }
+  .view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-html p.sqsrte-large {
+    font-size: 18px;
+    line-height: 28px;
+  }
+  .view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-html h2,
+  .view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-html h3 {
+    padding-top: 20px;
+    font-size: 22px;
+    line-height: 28px;
+  }
+  .view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-html h4 {
+    font-size: 30px;
+    line-height: 36px;
+  }
+  /* Photos run edge to edge; captions keep the page margin */
+  .view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-image,
+  .view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-row.wm-jp-gallery {
+    padding-block: 12px;
+  }
+  .view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-image .sqs-block-image-figure {
+    width: 100% !important;
+  }
+  .view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-image .sqs-image-shape-container-element {
+    border-radius: 0;
+  }
+  .view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-image .image-caption-wrapper {
+    margin-top: 10px;
+    padding-inline: var(--wm-jp-phone-margin);
+  }
+  .view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-row.wm-jp-gallery {
+    gap: 8px;
+  }
+  .view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-row.wm-jp-gallery .image-caption-wrapper {
+    padding-inline: 0;
+  }
+  .view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-row.wm-jp-gallery > .col:first-child .image-caption-wrapper {
+    padding-left: var(--wm-jp-phone-margin);
+  }
+  .view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-row.wm-jp-gallery > .col:last-child .image-caption-wrapper {
+    padding-right: var(--wm-jp-phone-margin);
+  }
+  /* Squarespace stacks columns on phones; a gallery row stays side by side */
+  .view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-row.wm-jp-gallery > .col + .col .sqs-block {
+    margin-top: 0;
+  }
+  .view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-quote {
+    --wm-jp-breakout: min(290px, 100%);
+    padding-block: 40px !important;
+  }
+  .view-item:not(.sqs-edit-mode-active) .blog-item-content .sqs-block-quote blockquote {
+    font-size: 22px;
+    line-height: 30px;
+    letter-spacing: 0;
+  }
+  .wm-jp-end {
+    width: 72px;
+    height: 39px;
+  }
+}

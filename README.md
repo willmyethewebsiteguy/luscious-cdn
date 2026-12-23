@@ -25,4 +25,13 @@ This repository is public. Keep passwords, private keys and customer details out
 
 | Folder | What it does |
 | --- | --- |
+| `experience-calendar` | The Experiences page: upcoming events as a list or month calendar, with filters and a pop-up per event |
+| `experience-page` | Styles each event's own page; `logos/` holds the four brand logos, which `experience-calendar` also uses |
+| `hero-shrink` | The home page hero video that shrinks into a frame as the page scrolls |
+| `journal-list` | The Journal page: category filters and one row per post |
+| `journal-post` | Styles each Journal post; `moth-rev.svg` is the mark at the end |
+| `klaviyo-forms` | Sends the site's sign-up and inquiry forms to Klaviyo, using only the account's public site ID |
+| `mobile-bar` | The fixed bottom bar on phones: menu button and Reserve |
 | `team-bio` | Opens a team member's full bio in a pop-up when their card is clicked |
+| `testimonial-slider` | Turns a list section into an image and quote slider |
+| `upcoming-experiences` | The home page row of upcoming event cards |

@@ -1,0 +1,290 @@
+/* Upcoming Experiences v2.3.0 — Luscious */
+[data-wm-plugin="upcoming-experiences"] {
+  /* Colors come from Site Styles, so the plugin follows the site.
+     --ue-fg               the text color of the section the plugin sits in
+     --ue-intro…           the intro card: site palette colors
+     --ue-card…            the white cards: a fixed surface with palette text
+     Each card also carries its experience type's color theme; see "Experience cards". */
+  --ue-fg: var(--paragraphMediumColor);
+  --ue-intro-bg: hsla(var(--lightAccent-hsl), 1);
+  --ue-intro-heading: hsla(var(--white-hsl), 1);
+  --ue-intro-ink: hsla(var(--black-hsl), 1);
+  --ue-card-bg: var(--lus-surface-raised, #fff);
+  --ue-card-ink: hsla(var(--black-hsl), 1);
+  --ue-card-width: 240px;
+  --ue-intro-width: 273px;
+  --ue-card-height: 428px;
+  --ue-head-height: 180px;
+  --ue-gap: 12px;
+  --ue-radius: 4px;
+  --ue-display-font: var(--heading-font-font-family);
+  --ue-sans-font: var(--meta-font-font-family, var(--body-font-font-family));
+  /* Bleed the row to the right edge of the window. The last card still stops at the page
+     inset: --ue-end-inset is the space kept after it (the plugin measures it). */
+  --ue-end-inset: var(--sqs-site-gutter, 4vw);
+  margin-right: calc(-1 * var(--sqs-site-gutter, 4vw));
+}
+
+[data-wm-plugin="upcoming-experiences"] .ue__track {
+  display: flex;
+  gap: var(--ue-gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: calc(var(--ue-intro-fit, var(--ue-intro-width)) + var(--ue-gap));
+  scrollbar-width: none;
+  outline: none;
+}
+[data-wm-plugin="upcoming-experiences"] .ue__track::-webkit-scrollbar { display: none; }
+
+/* Intro card: stays put while the experiences slide under it. */
+[data-wm-plugin="upcoming-experiences"] .ue__intro {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  /* --ue-intro-fit: the plugin adds the few pixels left over after fitting the cards. */
+  flex: 0 0 var(--ue-intro-fit, var(--ue-intro-width));
+  min-width: 0;
+  min-height: var(--ue-card-height);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 26px 20px 22px;
+  background: var(--ue-intro-bg);
+  border-radius: var(--ue-radius);
+  box-shadow: calc(-1 * var(--ue-gap)) 0 0 0 var(--ue-section-bg, var(--siteBackgroundColor));
+}
+[data-wm-plugin="upcoming-experiences"] .ue__intro-copy > * { margin: 0; }
+[data-wm-plugin="upcoming-experiences"] .ue__intro-copy h2,
+[data-wm-plugin="upcoming-experiences"] .ue__intro-copy h3 {
+  color: var(--ue-intro-heading);
+  font-family: var(--ue-display-font);
+  font-size: 46px;
+  line-height: 1.1;
+  font-weight: 400;
+  letter-spacing: 0;
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
+}
+[data-wm-plugin="upcoming-experiences"] .ue__intro-copy p {
+  margin-top: 14px;
+  color: var(--ue-intro-ink);
+  font-family: var(--ue-display-font);
+  font-size: 22px;
+  line-height: 1.4;
+}
+[data-wm-plugin="upcoming-experiences"] .ue__intro-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+[data-wm-plugin="upcoming-experiences"] .ue__intro-foot p { margin: 0; }
+[data-wm-plugin="upcoming-experiences"] .ue__intro-foot a {
+  padding: 0 7px 3px;
+  color: var(--ue-intro-ink);
+  font-family: var(--ue-sans-font);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+}
+
+[data-wm-plugin="upcoming-experiences"] .ue__nav { display: flex; }
+[data-wm-plugin="upcoming-experiences"] .ue__arrow {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--ue-intro-ink);
+  background: transparent;
+  border: 1px solid var(--ue-intro-ink);
+  cursor: pointer;
+}
+[data-wm-plugin="upcoming-experiences"] .ue__arrow--prev { border-radius: var(--ue-radius) 0 0 var(--ue-radius); }
+[data-wm-plugin="upcoming-experiences"] .ue__arrow--next { border-radius: 0 var(--ue-radius) var(--ue-radius) 0; margin-left: -1px; }
+[data-wm-plugin="upcoming-experiences"] .ue__arrow:disabled { opacity: 0.35; cursor: default; }
+[data-wm-plugin="upcoming-experiences"] .ue__arrow:not(:disabled):hover { background: color-mix(in srgb, var(--ue-intro-ink) 8%, transparent); }
+[data-wm-plugin="upcoming-experiences"] .ue__arrow:focus-visible,
+[data-wm-plugin="upcoming-experiences"] .ue__btn:focus-visible,
+[data-wm-plugin="upcoming-experiences"] .ue__title a:focus-visible,
+[data-wm-plugin="upcoming-experiences"] .ue__intro-foot a:focus-visible {
+  outline: 2px solid var(--ue-fg);
+  outline-offset: 2px;
+}
+
+/* Experience cards */
+[data-wm-plugin="upcoming-experiences"] .ue__list {
+  display: flex;
+  gap: var(--ue-gap);
+  margin: 0;
+  padding: 0 var(--ue-end-inset) 0 0;
+  list-style: none;
+}
+[data-wm-plugin="upcoming-experiences"] .ue__card {
+  /* The plugin puts the type's color theme on each card (data-section-theme, from `theme`
+     in the `categories` setting): the header is that theme's background and link color. */
+  --ue-accent: var(--siteBackgroundColor);
+  --ue-head-ink: var(--paragraphLinkColor);
+  /* --ue-card-fit is set by the plugin so a whole number of cards fits beside the intro. */
+  flex: 0 0 var(--ue-card-fit, var(--ue-card-width));
+  min-width: 0;
+  min-height: var(--ue-card-height);
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  scroll-snap-align: start;
+}
+
+[data-wm-plugin="upcoming-experiences"] .ue__head {
+  height: var(--ue-head-height);
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--ue-head-ink);
+  background: var(--ue-accent);
+  border-radius: var(--ue-radius) var(--ue-radius) 0 0;
+  font-family: var(--ue-display-font);
+  text-transform: uppercase;
+  text-align: center;
+  line-height: 1;
+}
+[data-wm-plugin="upcoming-experiences"] .ue--supper .ue__head { background: var(--ue-section-bg, var(--ue-accent)); }
+[data-wm-plugin="upcoming-experiences"] .ue__mark {
+  width: 36px;
+  height: 36px;
+  margin-bottom: 12px;
+  background: currentColor;
+  -webkit-mask: var(--ue-mark) center / contain no-repeat;
+  mask: var(--ue-mark) center / contain no-repeat;
+}
+[data-wm-plugin="upcoming-experiences"] .ue__brand { font-size: 15px; letter-spacing: 0.06em; }
+[data-wm-plugin="upcoming-experiences"] .ue__line { margin-top: 4px; font-size: 31px; letter-spacing: 0.02em; white-space: nowrap; }
+
+[data-wm-plugin="upcoming-experiences"] .ue__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 20px 20px;
+  color: var(--ue-card-ink);
+  background: var(--ue-card-bg);
+  border-radius: 0 0 var(--ue-radius) var(--ue-radius);
+}
+[data-wm-plugin="upcoming-experiences"] .ue__body p { margin: 0; }
+[data-wm-plugin="upcoming-experiences"] .ue__date {
+  font-family: var(--ue-sans-font);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+[data-wm-plugin="upcoming-experiences"] .ue__date span { display: block; }
+[data-wm-plugin="upcoming-experiences"] .ue__title {
+  margin: 14px 0 0;
+  font-family: var(--ue-display-font);
+  font-size: 25px;
+  line-height: 1.25;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ue-card-ink);
+}
+[data-wm-plugin="upcoming-experiences"] .ue__title a { color: inherit; text-decoration: none; }
+[data-wm-plugin="upcoming-experiences"] .ue__title a:hover { text-decoration: underline; text-underline-offset: 3px; }
+[data-wm-plugin="upcoming-experiences"] .ue__detail {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px !important;
+  font-family: var(--ue-sans-font);
+  font-size: 14px;
+  line-height: 1.4;
+}
+[data-wm-plugin="upcoming-experiences"] .ue__icon { flex: 0 0 auto; }
+[data-wm-plugin="upcoming-experiences"] .ue__action { margin-top: auto; padding-top: 16px; }
+[data-wm-plugin="upcoming-experiences"] .ue__btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 12px 28px;
+  color: var(--ue-card-bg);
+  background: var(--ue-accent);
+  border-radius: var(--ue-radius);
+  font-family: var(--ue-sans-font);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: filter 0.2s ease;
+}
+[data-wm-plugin="upcoming-experiences"] a.ue__btn:hover { filter: brightness(1.15); }
+[data-wm-plugin="upcoming-experiences"] .ue__btn--soldout {
+  background: var(--ue-card-ink);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: default;
+}
+[data-wm-plugin="upcoming-experiences"] .ue__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+[data-wm-plugin="upcoming-experiences"] .ue__empty {
+  align-self: center;
+  max-width: 320px;
+  padding: 24px;
+  color: var(--ue-fg);
+  font-family: var(--ue-display-font);
+  font-size: 22px;
+  line-height: 1.4;
+}
+
+@media (max-width: 767px) {
+  [data-wm-plugin="upcoming-experiences"] {
+    --ue-card-width: 236px;
+    --ue-card-height: 400px;
+    --ue-head-height: 160px;
+    margin-left: calc(-1 * var(--sqs-mobile-site-gutter, 6vw));
+    margin-right: calc(-1 * var(--sqs-mobile-site-gutter, 6vw));
+  }
+  [data-wm-plugin="upcoming-experiences"] .ue__track {
+    flex-direction: column;
+    gap: 16px;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  [data-wm-plugin="upcoming-experiences"] .ue__intro {
+    position: static;
+    min-height: 0;
+    margin: 0 var(--sqs-mobile-site-gutter, 6vw);
+    gap: 28px;
+    box-shadow: none;
+  }
+  [data-wm-plugin="upcoming-experiences"] .ue__intro-copy h2,
+  [data-wm-plugin="upcoming-experiences"] .ue__intro-copy h3 { font-size: 40px; }
+  [data-wm-plugin="upcoming-experiences"] .ue__list {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: var(--sqs-mobile-site-gutter, 6vw);
+    padding: 0 var(--sqs-mobile-site-gutter, 6vw);
+    scrollbar-width: none;
+  }
+  [data-wm-plugin="upcoming-experiences"] .ue__list::-webkit-scrollbar { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-wm-plugin="upcoming-experiences"] .ue__track { scroll-behavior: auto; }
+}

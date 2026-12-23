@@ -1,0 +1,358 @@
+/* Experience Page v2.1.1 — Luscious
+ * Restyles Squarespace's own event page (/experience-calendar/<slug>) into the white event card.
+ * Works without experience-page.js; the script adds the band, facts, states and More experiences.
+ * In the editor (body.sqs-edit-mode-active) only the look stays: the card, colors and type. The
+ * layout rules (the grid, `order`, the photo crops) are scoped to :not(.sqs-edit-mode-active), so
+ * Squarespace's own rows, columns and block order are what the editor shows and drags.
+ * The Experiences pop-up (experience-calendar.css, "pop-up") is the same card drawn from the
+ * event's data: its values mirror this file's. Change them together.
+ */
+
+/* ---------- page ---------- */
+.view-item.collection-type-events-stacked .events-item-wrapper {
+  --xp-card: var(--lus-surface-raised, #fff);
+  --xp-ink: hsla(var(--black-hsl), 1);
+  --xp-rule: color-mix(in srgb, var(--xp-ink) 12%, transparent);
+  --xp-btn-bg: var(--xp-ink);
+  --xp-btn-ink: var(--xp-card);
+  --xp-heading-font: var(--heading-font-font-family);
+  --xp-body-font: var(--body-font-font-family);
+  --xp-meta-font: var(--meta-font-font-family, var(--body-font-font-family));
+  --xp-band-height: 200px;
+}
+/* Squarespace puts 144px above and below the event; the card sits 12px under the header
+   instead, and More experiences brings its own 120px at the bottom */
+.view-item.collection-type-events-stacked .events-item-wrapper {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+/* Small capitals: the date, the fact labels, the badge and Copy link */
+.view-item.collection-type-events-stacked .eventitem-meta-date,
+.view-item.collection-type-events-stacked .eventitem-meta-time,
+.view-item.collection-type-events-stacked .xp-facts dt,
+.view-item.collection-type-events-stacked .xp-badge,
+.view-item.collection-type-events-stacked .xp-share__button {
+  font-family: var(--xp-meta-font);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+/* Buttons: the booking button, "See upcoming experiences", "See all experiences" */
+.view-item.collection-type-events-stacked article.eventitem .sqs-block-button-element,
+.view-item.collection-type-events-stacked .xp-upcoming,
+.view-item.collection-type-events-stacked .xp-more__all {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* !important: Squarespace's own primary-button sizes otherwise win */
+  padding: 14px 28px !important;
+  border: 0;
+  border-radius: 5px;
+  font-family: var(--xp-meta-font);
+  font-size: 15px !important;
+  font-weight: 500;
+  line-height: 20px !important;
+  letter-spacing: 0.04em !important;
+  text-transform: none;
+  text-decoration: none;
+  opacity: 1;
+  transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* ---------- card ---------- */
+.view-item.collection-type-events-stacked article.eventitem {
+  box-sizing: border-box;
+  width: 880px;
+  max-width: 100%;
+  margin: 12px auto 0;
+  padding: 32px 56px 56px;
+  color: var(--xp-ink);
+  background: var(--xp-card);
+  border-radius: 6px;
+  overflow: hidden;
+}
+/* Live page only: the article is a grid; display: contents lets the native pieces inside its
+   wrappers be grid items, so `order` can put them in the design's order without moving anything. */
+.view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem {
+  /* !important: Squarespace's phone styles set the event article to display: block */
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+}
+.view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem :where(.eventitem-column-meta, .eventitem-column-content, .event-meta-date-time-container, .sqs-layout, .row, .col) {
+  display: contents;
+}
+/* Clearfix elements and pseudo-elements would otherwise turn into empty grid rows */
+.view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem .clear {
+  display: none;
+}
+.view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem :where(.sqs-layout, .row, .col)::before,
+.view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem :where(.sqs-layout, .row, .col)::after {
+  display: none;
+}
+.view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem :where(.xp-band, .xp-badge, .event-meta-date-time-container > li, .eventitem-title, .sqs-block, .xp-facts, .xp-upcoming, .xp-note, .xp-share) {
+  grid-column: 1 / -1;
+}
+.view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem .xp-badge { order: 1; }
+.view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem .eventitem-meta-date { order: 2; }
+.view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem .eventitem-meta-time { order: 3; }
+.view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem .eventitem-title { order: 4; }
+.view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem .sqs-block { order: 5; }
+.view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem .xp-facts { order: 6; }
+.view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem .sqs-block-button,
+.view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem .xp-upcoming { order: 7; }
+.view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem .xp-note { order: 8; }
+.view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem .xp-share { order: 9; }
+.view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem .sqs-block-image { order: 10; }
+
+/* ---------- band ---------- */
+/* Negative margins take it to the card's edges; 12px more below makes the body's 32px top. */
+.view-item.collection-type-events-stacked .xp-band {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--xp-band-height);
+  margin: -32px -56px 12px;
+  background: var(--siteBackgroundColor);
+}
+.view-item.collection-type-events-stacked .xp-band__logo {
+  display: block;
+  width: auto;
+  height: 150px;
+}
+
+/* The card's white starts under the band, so its rounded corners don't show a white edge
+   around a band that matches the page (Supper Club) */
+.view-item.collection-type-events-stacked article.eventitem:has(> .xp-band) {
+  background: linear-gradient(transparent var(--xp-band-height), var(--xp-card) var(--xp-band-height));
+}
+
+/* ---------- body: date, title, description ---------- */
+.view-item.collection-type-events-stacked article.eventitem .event-meta-date-time-container > li {
+  margin: 0;
+  padding: 0;
+  color: var(--xp-ink);
+  list-style: none;
+}
+.view-item.collection-type-events-stacked article.eventitem .event-meta-date-time-container :is(time, span) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+/* !important: Squarespace's event title rule sets its own size and a 34px bottom margin */
+.view-item.collection-type-events-stacked article.eventitem .eventitem-title {
+  margin: 0 !important;
+  color: var(--xp-ink);
+  font-family: var(--xp-heading-font);
+  font-size: 48px !important;
+  font-weight: 400;
+  line-height: 54px !important;
+  letter-spacing: -0.01em !important;
+}
+/* !important: Squarespace's phone styles pad each block 17px */
+.view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem .sqs-block {
+  margin: 0;
+  padding: 0 !important;
+}
+.view-item.collection-type-events-stacked article.eventitem .sqs-html-content :is(p, li, h2, h3, h4) {
+  color: var(--xp-ink);
+  font-family: var(--xp-body-font);
+  font-size: 17px;
+  line-height: 27px;
+}
+.view-item.collection-type-events-stacked article.eventitem .sqs-html-content > * { margin: 0; }
+.view-item.collection-type-events-stacked article.eventitem .sqs-html-content > * + * { margin-top: 14px; }
+.view-item.collection-type-events-stacked article.eventitem .sqs-html-content a { color: inherit; text-decoration: underline; }
+
+/* ---------- facts ---------- */
+/* The divider is the row's top border, so without the script there is no stray line */
+.view-item.collection-type-events-stacked .xp-facts {
+  display: flex;
+  gap: 48px;
+  margin: 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--xp-rule);
+}
+.view-item.collection-type-events-stacked .xp-fact { margin: 0; }
+.view-item.collection-type-events-stacked .xp-facts dt { color: var(--xp-ink); }
+.view-item.collection-type-events-stacked .xp-facts dd {
+  margin: 4px 0 0;
+  color: var(--xp-ink);
+  font-family: var(--xp-body-font);
+  font-size: 17px;
+  line-height: 27px;
+}
+
+/* ---------- actions: button, fine print, Copy link ---------- */
+/* 12px more than the card's 20px gap above the button. :not(.sqs-edit-mode-active) so it
+   outranks the block margin reset above (2.1.0 lost this space to that reset). */
+.view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem .sqs-block-button { margin-top: 12px; }
+.view-item.collection-type-events-stacked article.eventitem .sqs-block-button-container { text-align: left; }
+/* The script gives the block the type's color theme: its background is the type's color */
+.view-item.collection-type-events-stacked article.eventitem .sqs-block-button[data-section-theme] {
+  --xp-btn-bg: var(--siteBackgroundColor);
+  --xp-btn-ink: var(--paragraphMediumColor);
+  background: none;
+}
+.view-item.collection-type-events-stacked article.eventitem .sqs-block-button-element,
+.view-item.collection-type-events-stacked .xp-upcoming {
+  color: var(--xp-btn-ink);
+  background: var(--xp-btn-bg);
+}
+/* Hover: the button turns into an outline in its own color */
+.view-item.collection-type-events-stacked article.eventitem .sqs-block-button-element:is(:hover, :focus-visible),
+.view-item.collection-type-events-stacked .xp-upcoming:is(:hover, :focus-visible) {
+  color: var(--xp-btn-bg);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--xp-btn-bg);
+  opacity: 1;
+}
+.view-item.collection-type-events-stacked .xp-note {
+  margin: -10px 0 0;
+  color: var(--xp-ink);
+  font-family: var(--xp-body-font);
+  font-size: 14px;
+  line-height: 22px;
+  opacity: 0.6;
+}
+.view-item.collection-type-events-stacked .xp-share { margin: 14px 0 0; }
+.view-item.collection-type-events-stacked .xp-share__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  color: var(--xp-ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.view-item.collection-type-events-stacked .xp-share__button span { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.view-item.collection-type-events-stacked .xp-share__button:hover span,
+.view-item.collection-type-events-stacked .xp-share__button.is-done span { text-decoration: none; }
+.view-item.collection-type-events-stacked .xp-sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ---------- photos ---------- */
+/* The description's Image blocks, one grid column each. !important beats the inline sizes
+   Squarespace's image loader writes on the wrappers and the img. */
+.view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem .sqs-block-image {
+  grid-column: auto;
+  align-self: start;
+  margin-top: 16px;
+}
+.view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem .sqs-block-image :where(.image-block-outer-wrapper, figure, .intrinsic) {
+  float: none;
+  width: 100%;
+  max-width: none !important;
+  margin: 0;
+}
+.view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem .sqs-block-image .image-block-wrapper {
+  position: relative;
+  height: 300px;
+  padding: 0 !important;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem .sqs-block-image .sqs-image-shape-container-element {
+  position: absolute !important;
+  inset: 0;
+  padding: 0 !important;
+}
+.view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem .sqs-block-image img {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+/* One photo fills the row; a third and later photos are not shown */
+.view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem:not(:has(.sqs-block-image ~ .sqs-block-image, .col ~ .col > .sqs-block-image)) .sqs-block-image {
+  grid-column: 1 / -1;
+}
+.view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem .sqs-block-image ~ .sqs-block-image ~ .sqs-block-image { display: none; }
+
+/* ---------- states: sold out, past ---------- */
+.view-item.collection-type-events-stacked .xp-badge {
+  justify-self: start;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 3px;
+}
+.view-item.collection-type-events-stacked [data-xp-status="soldOut"] .xp-badge {
+  color: var(--xp-card);
+  background: var(--xp-ink);
+}
+/* Inset shadow, not a border, so both badges are the same size */
+.view-item.collection-type-events-stacked [data-xp-status="past"] .xp-badge {
+  color: var(--xp-ink);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--xp-ink) 35%, transparent);
+}
+.view-item.collection-type-events-stacked .xp-upcoming {
+  justify-self: start;
+  margin-top: 12px;
+}
+.view-item.collection-type-events-stacked article[data-xp-status] .sqs-block-button,
+.view-item.collection-type-events-stacked article[data-xp-status] .xp-note,
+.view-item.collection-type-events-stacked article[data-xp-status] .xp-share {
+  display: none;
+}
+
+/* ---------- more experiences ---------- */
+.view-item.collection-type-events-stacked .xp-more { padding: 120px 0; }
+.view-item.collection-type-events-stacked .xp-more:has([data-count="0"]) { display: none; }
+.view-item.collection-type-events-stacked .xp-more__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-bottom: 32px;
+}
+.view-item.collection-type-events-stacked .xp-more__title {
+  margin: 0;
+  color: var(--paragraphMediumColor);
+  font-family: var(--xp-heading-font);
+  font-size: 48px;
+  font-weight: 400;
+  line-height: 54px;
+}
+.view-item.collection-type-events-stacked .xp-more__all {
+  color: var(--paragraphMediumColor);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--paragraphMediumColor);
+}
+.view-item.collection-type-events-stacked .xp-more__all:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--paragraphMediumColor) 12%, transparent);
+}
+.view-item.collection-type-events-stacked .xp-more .xc__rows { gap: 24px; }
+
+/* ---------- hidden native parts ---------- */
+.view-item.collection-type-events-stacked a.eventitem-backlink,
+.view-item.collection-type-events-stacked .event-meta-address-container,
+.view-item.collection-type-events-stacked .event-meta-addtocalendar-container,
+.view-item.collection-type-events-stacked .eventitem-content-footer,
+.view-item.collection-type-events-stacked section.item-pagination,
+.view-item.collection-type-events-stacked article.xp-has-facts .eventitem-meta-time {
+  display: none;
+}
+
+/* ---------- phone ---------- */
+@media (max-width: 767px) {
+  .view-item.collection-type-events-stacked article.eventitem { padding: 24px 20px 32px; }
+  .view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem { grid-template-columns: minmax(0, 1fr); }
+  .view-item.collection-type-events-stacked .events-item-wrapper { --xp-band-height: 124px; }
+  .view-item.collection-type-events-stacked .xp-band {
+    margin: -24px -20px 4px;
+  }
+  .view-item.collection-type-events-stacked .xp-band__logo { height: 93px; }
+  .view-item.collection-type-events-stacked article.eventitem .eventitem-title { font-size: 32px !important; line-height: 38px !important; }
+  .view-item.collection-type-events-stacked .xp-facts { flex-wrap: wrap; gap: 16px 32px; }
+  .view-item.collection-type-events-stacked:not(.sqs-edit-mode-active) article.eventitem .sqs-block-image .image-block-wrapper { height: 220px; }
+  .view-item.collection-type-events-stacked .xp-more { padding: 72px 0; }
+  .view-item.collection-type-events-stacked .xp-more__head { flex-direction: column; align-items: flex-start; }
+  .view-item.collection-type-events-stacked .xp-more__title { font-size: 32px; line-height: 38px; }
+}

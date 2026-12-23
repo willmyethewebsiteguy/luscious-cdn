@@ -1,0 +1,73 @@
+/* Hero Shrink v2.4.0 — Luscious
+ * The section is one window tall plus the scroll distance. Its background and content stick
+ * to the top of the window for that distance while the background is clipped down to a frame.
+ */
+.hero-shrink-section {
+  display: block !important;
+  height: calc(var(--hs-vh, 100vh) + var(--hs-scroll, 80vh)) !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+}
+.hero-shrink-section > .section-border {
+  position: sticky !important;
+  inset: 0 auto auto 0 !important;
+  height: var(--hs-vh, 100vh) !important;
+  width: 100%;
+}
+.hero-shrink-section .section-background {
+  /* The poster sits behind the video, which Squarespace fades in once it is playing. */
+  background: var(--hs-poster, none) center / cover no-repeat;
+  clip-path: var(--hs-clip, none);
+  will-change: clip-path;
+}
+.hero-shrink-section > .content-wrapper {
+  position: sticky !important;
+  top: 0;
+  box-sizing: border-box;
+  height: var(--hs-vh, 100vh);
+  min-height: 0 !important;
+  margin-top: calc(-1 * var(--hs-vh, 100vh));
+  padding-top: var(--hs-frame-top, 0px) !important;
+  padding-bottom: var(--hs-frame-bottom, 0px) !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* The mount's own Code Block takes no space and catches no clicks. */
+.hero-shrink-mount { pointer-events: none; min-height: 0 !important; }
+.hero-shrink-mount .sqs-block-content { height: 0; overflow: hidden; }
+
+/* Header: while the hero is pinned, the plugin puts "hero-shrink-holds-header" on <html>.
+   Squarespace's "Scroll Back" header style hides the header with an inline transform;
+   this keeps it in place until the shrink has finished. */
+html.hero-shrink-holds-header #header {
+  transform: none !important;
+}
+html.hero-shrink-holds-header #header .header-dropshadow {
+  opacity: 1 !important;
+}
+
+/* The header logo starts larger (the logoScale setting) and eases to its normal size. */
+#header .header-title-logo img {
+  transform: scale(var(--hs-logo-scale, 1));
+  transform-origin: var(--hs-logo-origin, center top);
+}
+
+/* Header over the video: while the hero is pinned, the plugin puts "hero-shrink-clear-header"
+   on <html> and the header loses its background, so the video shows through behind the logo,
+   button and menu icon. Squarespace's dynamic header turns solid as soon as the page scrolls;
+   this keeps it clear until the hero lets go. After that, and on every other page, the header
+   keeps its normal background. An open menu keeps its own solid header. */
+html.hero-shrink-clear-header body:not(.header--menu-open) #header {
+  background-color: transparent !important;
+}
+
+/* Words over the video tighten as the hero shrinks. The plugin stores each word's own
+   letter-spacing and indent (--hs-ls, --hs-indent) and the amount (--hs-tracking); the
+   scroll progress (--hs-progress, 0 to 1) scales both, so scrolling back up widens them again. */
+.hero-shrink-section .hero-shrink-word {
+  --hs-track: calc(1 - var(--hs-tracking, 0) * var(--hs-progress, 0));
+  letter-spacing: calc(var(--hs-ls) * var(--hs-track)) !important;
+  text-indent: calc(var(--hs-indent) * var(--hs-track)) !important;
+}

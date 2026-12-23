@@ -1,0 +1,74 @@
+/* Klaviyo Forms v2.1.1 — Luscious
+ * The forms keep their own styles (in each Code Block). This file only adds what the
+ * plugin itself puts in a form: the status message, the hidden spam trap and the
+ * after-sign-up state. Colors follow the form's own text color. */
+
+/* Spam trap: kept off screen, never shown to people. */
+form[data-wm-plugin="klaviyo-form"] .wm-kf__trap {
+  position: absolute !important;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* Status message: empty until there is something to say. */
+form[data-wm-plugin="klaviyo-form"] .wm-kf__message {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: inherit;
+}
+
+form[data-wm-plugin="klaviyo-form"] .wm-kf__message:empty {
+  display: none;
+}
+
+form[data-wm-plugin="klaviyo-form"][data-state="sending"] button {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* After sending: the fields fade out, the form keeps its height (set by the script),
+   and the thank-you takes their place, centered. */
+form[data-wm-plugin="klaviyo-form"] > * {
+  transition: opacity 0.25s ease;
+}
+
+form[data-wm-plugin="klaviyo-form"][data-state="leaving"] > * {
+  opacity: 0;
+}
+
+form[data-wm-plugin="klaviyo-form"][data-state="success"] {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+form[data-wm-plugin="klaviyo-form"][data-state="success"] > :not(.wm-kf__message) {
+  display: none !important;
+}
+
+/* On a tall form, the message follows the screen down while the rest of the form is above it. */
+form[data-wm-plugin="klaviyo-form"][data-state="success"] .wm-kf__message {
+  position: sticky;
+  top: 40vh;
+  max-width: 32em;
+  font-size: 18px;
+  animation: wm-kf-in 0.3s ease both;
+}
+
+@keyframes wm-kf-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  form[data-wm-plugin="klaviyo-form"] > *,
+  form[data-wm-plugin="klaviyo-form"][data-state="success"] .wm-kf__message {
+    transition: none;
+    animation: none;
+  }
+}

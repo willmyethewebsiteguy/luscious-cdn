@@ -1,0 +1,140 @@
+/* Testimonial Slider v1.1.1 — Luscious */
+section[id^="testimonial-slider"].ts-active .user-items-list { display: none !important; }
+section[id^="testimonial-slider"].ts-active .content-wrapper {
+  padding-top: var(--ts-pad-top, 72px) !important;
+  padding-bottom: var(--ts-pad-bottom, 72px) !important;
+}
+
+section[id^="testimonial-slider"] .ts {
+  --ts-ink: var(--headingLargeColor);
+  --ts-image-width: 480px;
+  --ts-image-height: 540px;
+  flex: 0 0 100%;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 var(--sqs-site-gutter, 4vw);
+  display: grid;
+  grid-template-columns: var(--ts-image-width) minmax(0, 450px);
+  justify-content: center;
+  column-gap: 80px;
+  color: var(--ts-ink);
+}
+
+section[id^="testimonial-slider"] .ts__aside { min-width: 0; }
+section[id^="testimonial-slider"] .ts__media {
+  position: relative;
+  height: var(--ts-image-height);
+  overflow: hidden;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ts-ink) 8%, transparent);
+}
+section[id^="testimonial-slider"] .ts__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+section[id^="testimonial-slider"] .ts__img.is-active { opacity: 1; }
+
+section[id^="testimonial-slider"] .ts__copy {
+  display: flex;
+  flex-direction: column;
+  padding-top: 6px;
+}
+section[id^="testimonial-slider"] .ts__eyebrow {
+  margin: 0 0 22px;
+  font-family: var(--meta-font-font-family, var(--body-font-font-family));
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+section[id^="testimonial-slider"] .ts__slides { display: grid; }
+section[id^="testimonial-slider"] .ts__slide {
+  grid-area: 1 / 1;
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+}
+section[id^="testimonial-slider"] .ts__slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.5s ease 0.1s, visibility 0s;
+}
+section[id^="testimonial-slider"] .ts__quote {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--heading-font-font-family);
+  font-size: 36px;
+  line-height: 1.24;
+  font-style: normal;
+  letter-spacing: 0.005em;
+}
+section[id^="testimonial-slider"] .ts__by {
+  margin-top: 22px;
+  font-family: var(--meta-font-font-family, var(--body-font-font-family));
+  font-size: 13px;
+}
+/* The arrows sit right under the photo, on its left edge, so they stay put however long the quote is */
+/* fit-content: the row is only as wide as the arrows and line, so hovering beside them doesn't pause */
+section[id^="testimonial-slider"] .ts__nav { display: flex; align-items: center; width: fit-content; margin-top: 16px; }
+section[id^="testimonial-slider"] .ts__arrow {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  cursor: pointer;
+}
+section[id^="testimonial-slider"] .ts__arrow--prev { border-radius: 4px 0 0 4px; }
+section[id^="testimonial-slider"] .ts__arrow--next { border-radius: 0 4px 4px 0; margin-left: -1px; }
+section[id^="testimonial-slider"] .ts__arrow:hover { background: color-mix(in srgb, var(--ts-ink) 8%, transparent); }
+section[id^="testimonial-slider"] .ts__arrow:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* Autoplay: a hairline beside the arrows fills over each slide's time; it holds while paused */
+section[id^="testimonial-slider"] .ts__progress {
+  position: relative;
+  width: var(--ts-progress-width, 96px);
+  height: 1px;
+  margin-left: 16px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ts-ink) 18%, transparent);
+}
+section[id^="testimonial-slider"] .ts__progress-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--ts-ink);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+section[id^="testimonial-slider"] .ts__progress-fill.is-running {
+  animation: ts-progress var(--ts-interval, 7000ms) linear forwards;
+}
+section[id^="testimonial-slider"] .ts.is-paused .ts__progress-fill { animation-play-state: paused; }
+@keyframes ts-progress { to { transform: scaleX(1); } }
+
+@media (max-width: 1024px) {
+  section[id^="testimonial-slider"] .ts { --ts-image-width: 40vw; --ts-image-height: 48vw; column-gap: 48px; }
+  section[id^="testimonial-slider"] .ts__quote { font-size: 30px; }
+}
+@media (max-width: 767px) {
+  section[id^="testimonial-slider"] .ts {
+    padding: 0 var(--sqs-mobile-site-gutter, 6vw);
+    grid-template-columns: 1fr;
+    row-gap: 32px;
+    --ts-image-height: 88vw;
+  }
+  section[id^="testimonial-slider"] .ts__quote { font-size: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  section[id^="testimonial-slider"] .ts__img,
+  section[id^="testimonial-slider"] .ts__slide { transition: none; }
+}
