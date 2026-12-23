@@ -1,0 +1,243 @@
+/* Team Bio v1.0.0 — Luscious
+ * The bio pop-up (Figma "team bio") and the clickable team cards. The card's own look (photo,
+ * name, role, bio clamp) is the page's, in its header injection. Fonts and colors come from
+ * Site Styles: the heading font for the name, the meta font (Rethink Sans, as in the Figma) for
+ * the role and the bio, palette black for text and the overlay, the one fixed white for the card.
+ */
+
+/* ---------- the cards ---------- */
+
+/* The name is a button whose ::after covers the whole card, so the card is the click target and
+   keyboard focus outlines the card. */
+.wm-tbio-active .list-item {
+  position: relative;
+}
+
+.wm-tbio__open {
+  all: unset;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.wm-tbio__open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+}
+
+.wm-tbio__open:focus-visible::after {
+  outline: 2px solid currentColor;
+  outline-offset: 6px;
+}
+
+@media (hover: hover) {
+  .wm-tbio-active .list-item:hover .wm-tbio__open {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+
+  .wm-tbio-active .list-item-media-inner img {
+    transition: transform 0.6s ease;
+  }
+
+  .wm-tbio-active .list-item:hover .list-item-media-inner img {
+    transform: scale(1.03);
+  }
+}
+
+/* ---------- the pop-up ---------- */
+
+/* The page stays put behind the pop-up */
+html.wm-tbio-open,
+html.wm-tbio-open body {
+  overflow: hidden;
+}
+
+.wm-tbio {
+  width: min(960px, calc(100vw - 48px));
+  max-width: none;
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: hsla(var(--black-hsl), 1);
+  box-shadow: 0 24px 64px hsla(var(--black-hsl), 0.28);
+  overflow: visible;
+}
+
+.wm-tbio::backdrop {
+  background: hsla(var(--black-hsl), 0.6);
+}
+
+.wm-tbio[open] {
+  animation: wm-tbio-in 0.25s ease-out;
+}
+
+.wm-tbio[open]::backdrop {
+  animation: wm-tbio-fade 0.25s ease-out;
+}
+
+@keyframes wm-tbio-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+@keyframes wm-tbio-fade {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wm-tbio[open],
+  .wm-tbio[open]::backdrop {
+    animation: none;
+  }
+}
+
+.wm-tbio__card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 440fr 520fr;
+  height: min(560px, calc(100dvh - 48px));
+  border-radius: inherit;
+  background: var(--lus-surface-raised, #fff);
+  overflow: hidden;
+}
+
+.wm-tbio__media {
+  position: relative;
+  min-height: 0;
+}
+
+.wm-tbio__media[hidden] {
+  display: none;
+}
+
+.wm-tbio__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wm-tbio__body {
+  align-self: center;
+  max-height: 100%;
+  padding: 56px 48px;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.wm-tbio__role {
+  margin: 0 0 18px;
+  font-family: var(--meta-font-font-family);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.wm-tbio__name {
+  margin: 0 0 18px;
+  font-family: var(--heading-font-font-family);
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: normal;
+  text-transform: none;
+  color: inherit;
+}
+
+.wm-tbio__bio p {
+  margin: 0 0 18px;
+  font-family: var(--meta-font-font-family);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.wm-tbio__bio p:last-child {
+  margin-bottom: 0;
+}
+
+.wm-tbio__close {
+  all: unset;
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: inherit;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.wm-tbio__close:hover {
+  background: hsla(var(--black-hsl), 0.06);
+}
+
+.wm-tbio__close:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* Phones: the photo on top, the text below, and the whole card scrolls */
+@media (max-width: 767px) {
+  .wm-tbio {
+    width: calc(100vw - 32px);
+    max-height: calc(100dvh - 32px);
+  }
+
+  .wm-tbio__card {
+    display: block;
+    height: auto;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .wm-tbio__media {
+    aspect-ratio: 1 / 1;
+  }
+
+  .wm-tbio__body {
+    max-height: none;
+    padding: 28px 24px 32px;
+    overflow: visible;
+  }
+
+  .wm-tbio__role {
+    margin-bottom: 12px;
+    font-size: 11px;
+  }
+
+  .wm-tbio__name {
+    margin-bottom: 14px;
+    font-size: 28px;
+  }
+
+  .wm-tbio__bio p {
+    margin-bottom: 14px;
+    font-size: 15px;
+  }
+
+  /* The X sits on the photo: give it a white disc so it reads on any picture */
+  .wm-tbio__close {
+    position: sticky;
+    float: right;
+    top: 12px;
+    margin: 12px 12px -52px 0;
+    background: var(--lus-surface-raised, #fff);
+    z-index: 1;
+  }
+
+  .wm-tbio__close:hover {
+    background: var(--lus-surface-raised, #fff);
+  }
+}
